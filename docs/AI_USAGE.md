@@ -64,3 +64,22 @@ code from one and the test from the other.
 
 **Independent checks:** to show the safety tests can fail, two rules were broken in a scratch copy.
 Removing the nonprofit scoping failed 4 tests; letting case workers approve failed 3.
+
+## 5. Verifying competing approvals
+
+**Context given:** "Start step 5, the competing-approval tests across separate processes."
+
+**Result:** Claude wrote tests in which every process is mid-approval at once (the test holds the write
+lock, then releases it), and ran them against weakened copies of the code.
+
+| Guards left | 10 approvals of $100 on a $500 fund | One $300 request, 8 approvers |
+|---|---|---|
+| All | 5 approved, $500 committed | reserved once |
+| Lock and CHECK (conditional update removed) | same | same |
+| CHECK only | $500 committed; extra callers get a database error | reserved 8 times ($2,400) |
+| None | $1,000 committed, -$500 available | reserved 8 times ($2,400) |
+
+**What it showed:** the database CHECK is not enough on its own. The write-locking transaction is what
+stops double reservation. The conditional update is a spare guard that these tests cannot isolate.
+
+**Independent checks:** the tests on the real code passed 20 runs out of 20.
