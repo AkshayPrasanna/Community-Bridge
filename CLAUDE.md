@@ -16,4 +16,4 @@ NOT graded on extra features. Smallest solution that fully meets the brief wins.
 - Append to docs/AI_USAGE.md: what you did, what I decided or corrected.
 
 # Commands
-install: ...   test: ...   run: ...   lint: ...
+install: bundle install && bundle exec rake db:reset   test: bundle exec rake test   run: CB_IDENTITY=bridge-manager bin/server   lint: bundle exec rubocop

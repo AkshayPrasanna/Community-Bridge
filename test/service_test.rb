@@ -259,6 +259,22 @@ class ServiceTest < Minitest::Test
     assert_equal ["200.20", "200.20", "9599.60"], balances
   end
 
+  # A trigger makes the second half of each write fail, after the fund has already changed.
+  def test_br8_a_write_that_fails_halfway_leaves_the_fund_as_it_was
+    pending = submit
+    approved = submit
+    approve(approved)
+    before = snapshot
+    ActiveRecord::Base.lease_connection.execute(<<~SQL)
+      CREATE TRIGGER fail_status_change BEFORE UPDATE OF status ON assistance_requests
+      BEGIN SELECT RAISE(ABORT, 'status change failed'); END
+    SQL
+
+    assert_raises(ActiveRecord::StatementInvalid) { approve(pending) }
+    assert_raises(ActiveRecord::StatementInvalid) { pay(approved) }
+    assert_equal before, snapshot
+  end
+
   # ActiveRecord is what turns a transaction into BEGIN IMMEDIATE. This fails if that ever changes.
   def test_every_write_takes_the_write_lock_before_reading_the_records
     first = submit

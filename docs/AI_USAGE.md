@@ -91,3 +91,15 @@ different keys create two requests; now a stated limitation (D-11).
 **Once the MCP server existed** I asked for AC-5 to be validated again. The race tests now drive real
 `bin/server` processes and passed 10 runs out of 10. With the guards removed, both the $500 and $1,000
 funds still went to -$500, so the tests can still fail.
+
+## 6. Demo, README and traceability
+
+**Context given:** "Start step 7: bin/demo, the MCP client configuration, the README, the
+requirement-to-test table and traceability. I spent around 3 hours in total."
+
+**What happened:** filling in the table showed that "a failed call changes nothing" was tested for refused
+calls, but not for a write that fails halfway. Claude added that test. Checking a claim for the README also
+showed that a server left running through `rake db:reset` keeps writing to the deleted file.
+
+**Independent checks:** the new test fails when the transaction is removed in a scratch copy; the reset
+behaviour was reproduced with a live server and is now a stated limitation.

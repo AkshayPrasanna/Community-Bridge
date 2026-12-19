@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "community-bridge-caseworker": {
+      "command": "bin/server",
+      "env": { "CB_IDENTITY": "bridge-caseworker" }
+    },
+    "community-bridge-manager": {
+      "command": "bin/server",
+      "env": { "CB_IDENTITY": "bridge-manager" }
+    },
+    "community-bridge-finance": {
+      "command": "bin/server",
+      "env": { "CB_IDENTITY": "bridge-finance" }
+    }
+  }
+}

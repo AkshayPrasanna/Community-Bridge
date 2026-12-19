@@ -1,0 +1,89 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# An MCP client taking one $300 request from submission to payment, each step by the role allowed to
+# do it:  bundle exec rake db:reset && bin/demo
+# A second run changes nothing: the same key and payment reference come back as replays.
+ENV["BUNDLE_GEMFILE"] ||= File.expand_path("../Gemfile", __dir__)
+require "bundler/setup"
+require "json"
+require "mcp"
+
+SERVER = File.expand_path("server", __dir__)
+DATABASE = ENV.fetch("CB_DATABASE") { File.expand_path("../db/community_bridge.sqlite3", __dir__) }
+
+abort "No database yet. Run: bundle exec rake db:reset" unless File.exist?(DATABASE)
+
+# One server process per staff member, launched the way an MCP client configuration would.
+def as(title, identity)
+  transport = MCP::Client::Stdio.new(
+    command: RbConfig.ruby, args: [SERVER], read_timeout: 30,
+    env: { "CB_IDENTITY" => identity, "CB_DATABASE" => DATABASE }
+  )
+  client = MCP::Client.new(transport: transport)
+  client.connect
+  puts "\n== #{title} (#{identity})"
+  yield client
+ensure
+  transport&.close
+end
+
+def call(client, name, **arguments)
+  result = client.call_tool(name: name, arguments: arguments).fetch("result")
+  abort "#{name} failed: #{result.dig('content', 0, 'text')}" if result["isError"]
+
+  result.fetch("structuredContent")
+end
+
+def amounts(balance, keys = %w[committed paid available])
+  keys.map { |key| "#{key} #{balance[key].rjust(8)}" }.join("  ")
+end
+
+def show_fund(client, fund_id, moment)
+  fund = call(client, "get_funding_summary", fund_id: fund_id)["funds"].first
+  puts "   #{moment.ljust(17)} #{amounts(fund)}"
+end
+
+def show_request(tool, result)
+  request = result["request"]
+  replay = " (replay, nothing changed)" if result["replayed"]
+  puts "#{tool}: #{request['id']} is #{request['status']}, #{request['amount']}#{replay}"
+  request["id"]
+end
+
+request_id = nil
+fund_id = nil
+
+as("Case worker", "bridge-caseworker") do |client|
+  puts "Tools the server offers:"
+  client.tools.each { |tool| puts "  #{tool.name.ljust(20)} #{tool.description}" }
+
+  participant = call(client, "list_participants")["participants"].first
+  fund = call(client, "list_funds")["funds"].first
+  fund_id = fund["id"]
+  puts "\nParticipant: #{participant['name']}. Fund: #{fund['name']}."
+
+  show_fund(client, fund_id, "before")
+  created = call(client, "create_request",
+                 participant_id: participant["id"], fund_id: fund_id, amount: "300.00",
+                 purpose: "December rent", idempotency_key: "demo-rent-request")
+  request_id = show_request("create_request", created)
+  show_fund(client, fund_id, "after submission")
+end
+
+as("Program manager", "bridge-manager") do |client|
+  show_request("approve_request", call(client, "approve_request", request_id: request_id))
+  show_fund(client, fund_id, "after approval")
+end
+
+as("Finance", "bridge-finance") do |client|
+  paid = call(client, "record_payment", request_id: request_id, payment_reference: "DEMO-1001")
+  show_request("record_payment", paid)
+  show_fund(client, fund_id, "after payment")
+
+  summary = call(client, "get_funding_summary")
+  columns = %w[allocation committed paid available]
+  puts "\nFinal funding summary:"
+  summary["funds"].each { |fund| puts "   #{fund['name'].ljust(21)} #{amounts(fund, columns)}" }
+  puts "   #{'Total'.ljust(21)} #{amounts(summary['totals'], columns)}"
+end

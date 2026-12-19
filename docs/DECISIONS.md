@@ -13,3 +13,5 @@
 | D-9 | Turn on result validation; rescue errors inside each tool | SDK defaults | By default results are not checked and exceptions become protocol errors |
 | D-10 | Argument errors use the same `{code, message}` shape, by overriding the SDK's private `error_tool_response` | Keep the SDK's plain text and document two shapes | Clients handle one shape. The SDK version is pinned and AC-14 tests it |
 | D-11 | A duplicate is recognised only by its `idempotency_key`; the tool description says to reuse it | Refuse a create that matches an open request; accept it and flag the match | Never blocks a genuine repeat. Limitation: a new key creates a second request |
+| D-12 | `bin/demo` uses the local database after a reset, with a fixed key and payment reference | A temporary database per run; a new key each run | What it wrote can be inspected, and a second run only replays |
+| D-13 | `.mcp.json` defines one server per role | One identity; an example file with placeholder paths | The workflow needs three roles, and it works in Claude Code unedited |
