@@ -259,6 +259,23 @@ class ServiceTest < Minitest::Test
     assert_equal ["200.20", "200.20", "9599.60"], balances
   end
 
+  # ActiveRecord is what turns a transaction into BEGIN IMMEDIATE. This fails if that ever changes.
+  def test_every_write_takes_the_write_lock_before_reading_the_records
+    first = submit
+    second = submit
+    writes = { create: -> { submit }, approve: -> { approve(first) }, pay: -> { pay(first) },
+               reject: -> { reject(second) } }
+
+    writes.each do |name, write|
+      statements = sql_from(&write)
+      lock_taken = statements.index("BEGIN immediate TRANSACTION")
+
+      assert lock_taken, "#{name} did not take the write lock"
+      assert statements.first(lock_taken).all? { |sql| sql.include?('"staff_members"') },
+             "#{name} read records before taking the lock"
+    end
+  end
+
   def test_a_write_lock_held_elsewhere_gives_busy_and_changes_nothing
     id = submit
     before = snapshot

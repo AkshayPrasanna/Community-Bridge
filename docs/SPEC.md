@@ -148,7 +148,7 @@ list_funds:
   in: {}
   out: {funds: [{id: Id, name: string}]}             # by name
 create_request:
-  description: Submit an assistance request for an existing participant. It starts as pending and reserves no money.
+  description: Submit an assistance request for an existing participant. It starts as pending and reserves no money. When retrying, send the same idempotency_key; a new key creates a new request.
   roles: case_worker
   writes: a new request
   in:
@@ -283,4 +283,5 @@ Only the step that identifies the caller changes; business rules already take th
 |---|---|
 | §5: a pattern must match the whole value | The SDK's validator reads `^…$` as line anchors and accepted `"300.00\nanything"` |
 | §3: the 500-character purpose limit counts the text as sent | A test showed §3 (after trimming) and the §5 schema (as sent) disagreed |
+| §5: the `create_request` description tells clients to reuse the key on retry | Parallel runs showed identical details with a new key create a second request (D-11) |
 | §5: annotations set for every tool; tools capability only | SDK defaults marked read tools destructive and advertised prompts and resources we do not have |

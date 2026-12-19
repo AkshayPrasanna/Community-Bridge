@@ -83,3 +83,11 @@ lock, then releases it), and ran them against weakened copies of the code.
 stops double reservation. The conditional update is a spare guard that these tests cannot isolate.
 
 **Independent checks:** the tests on the real code passed 20 runs out of 20.
+
+**Questions I raised:** what 15 parallel $100 approvals do to a $1,000 fund (10 pass, never below zero),
+and what happens when the same request arrives twice. The second showed that identical details with two
+different keys create two requests; now a stated limitation (D-11).
+
+**Once the MCP server existed** I asked for AC-5 to be validated again. The race tests now drive real
+`bin/server` processes and passed 10 runs out of 10. With the guards removed, both the $500 and $1,000
+funds still went to -$500, so the tests can still fail.

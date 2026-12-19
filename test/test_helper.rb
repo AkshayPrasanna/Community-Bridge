@@ -67,6 +67,14 @@ module ServiceCalls
     service(as).get_funding_summary(fund_id: fund_id)[:funds].first.values_at(:committed, :paid, :available)
   end
 
+  # The SQL statements sent while the block runs.
+  def sql_from(&)
+    statements = []
+    record = ->(*, payload) { statements << payload[:sql] unless payload[:name] == "SCHEMA" }
+    ActiveSupport::Notifications.subscribed(record, "sql.active_record", &)
+    statements
+  end
+
   def assert_refused(code, &)
     error = assert_raises(CommunityBridge::Failure, &)
     assert_equal code, error.code, error.message

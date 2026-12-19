@@ -12,3 +12,4 @@
 | A-8 | Is there a largest single request? | 9,999,999.99 |
 | A-9 | Should every role see participant names? What are the retention rules? | All three roles read all records, as the brief says |
 | A-10 | Who maintains participants, funds and staff? | Outside this application; seeded only |
+| A-11 | Can two requests with identical details both be genuine, such as two bus passes? | Yes. Both are accepted; the manager's approval is the check |
