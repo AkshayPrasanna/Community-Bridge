@@ -1,8 +1,8 @@
 # Community Bridge
 
 A headless MCP server for a nonprofit's assistance requests. Case workers submit them, program managers
-approve or reject, finance records simulated payments, and all three can see requests and what each fund
-has committed, paid and available. No UI and no real money.
+approve or reject, finance records simulated payments, and all three see requests and each fund's
+committed, paid and available amounts. No UI, no real money.
 
 ## Setup and commands
 
@@ -16,15 +16,15 @@ bundle exec rake db:reset   # creates or rebuilds db/community_bridge.sqlite3 wi
 | Task | Command |
 |---|---|
 | Demo: discover tools, create, approve, pay, summarise | `bin/demo` (after a reset) |
-| Tests (about a minute; they start real server processes) | `bundle exec rake test` |
+| Tests, about a minute | `bundle exec rake test` |
 | Lint | `bundle exec rubocop` |
-| Server on stdio; logs go to stderr | `CB_IDENTITY=bridge-manager bin/server` |
+| Server on stdio, logs on stderr | `CB_IDENTITY=bridge-manager bin/server` |
 
-The server never creates a database. `CB_DATABASE` points the server, demo and reset at another file.
+`CB_DATABASE` points the server, demo and reset at another file. The server never creates one.
 
 ## Identities and client configuration
 
-`CB_IDENTITY` decides who a server acts as; role and nonprofit come from the database.
+`CB_IDENTITY` picks the staff member a server acts as.
 
 | Role | Community Bridge | Northside Relief |
 |---|---|---|
@@ -32,39 +32,30 @@ The server never creates a database. `CB_DATABASE` points the server, demo and r
 | Program manager | `bridge-manager` | `northside-manager` |
 | Finance | `bridge-finance` | `northside-finance` |
 
-[.mcp.json](.mcp.json) defines one server per Community Bridge role, and Claude Code picks it up when
-started in this folder (approve the servers if asked). In other clients use full paths: `command` is your
-`ruby` and `args` is `bin/server`, because a desktop app may not have your Ruby on its `PATH`.
+[.mcp.json](.mcp.json) defines one server per Community Bridge role; Claude Code picks it up in this folder
+(approve the servers if asked). Other clients need full paths, `command` your `ruby` and `args`
+`bin/server`, as a desktop app may not have your Ruby on its `PATH`. The file gives one assistant all three roles to try the workflow; a real staff member's
+configuration holds only their own.
 
-That file gives one assistant all three roles so the workflow can be tried. A real staff member's
-configuration should hold only their own entry.
+## Dependencies and documents
 
-## Dependencies
+Pinned in `Gemfile` and `Gemfile.lock`: `mcp` 1.14.0 (MCP SDK), `activerecord` 8.1.4.1, `sqlite3` 2.10.2, `rake` 13.4.2; for development,
+`minitest` 6.1.0 and `rubocop` 1.93.0.
 
-Pinned in `Gemfile` and `Gemfile.lock`: `mcp` 1.14.0 (official MCP Ruby SDK), `activerecord` 8.1.4.1
-(models, transactions), `sqlite3` 2.10.2 (storage), `rake` 13.4.2 (tasks); for development, `minitest`
-6.1.0 and `rubocop` 1.93.0.
-
-## Documents
-
-[Specification](docs/SPEC.md) (written before the code; changes in §9) · [Plan](docs/PLAN.md) ·
-[Decisions](docs/DECISIONS.md) · [Assumptions](docs/ASSUMPTIONS.md) ·
-[Requirements to code and tests](docs/TRACEABILITY.md) · [How AI was used](docs/AI_USAGE.md)
+[Specification](docs/SPEC.md) (changes in §9) · [Plan](docs/PLAN.md) · [Decisions](docs/DECISIONS.md) ·
+[Assumptions](docs/ASSUMPTIONS.md) · [Traceability](docs/TRACEABILITY.md) · [AI use](docs/AI_USAGE.md)
 
 ## Limitations
 
-- A reset rebuilds the tables inside the file, so it cannot repair a damaged one. Stop running servers,
-  delete `db/community_bridge.sqlite3*` and reset again.
+- A reset cannot repair a damaged database file: stop servers, delete `db/community_bridge.sqlite3*`, reset.
 - A create retried with a new `idempotency_key` makes a second request.
-- An approved request that will never be paid stays committed, because there is no cancellation.
-- Identity is whatever the launcher says: whoever can edit the configuration can act as any staff member.
-  The production design is in SPEC §8.
-- A request's purpose could try to persuade an assistant that holds a manager's permissions, so clients
-  should ask a person before write calls.
-- One machine and one SQLite file. Writes take turns, and after 5 seconds of waiting a caller gets `BUSY`.
+- With no cancellation, an approved request that is never paid stays committed.
+- Whoever can edit the configuration can act as any staff member. Production design: SPEC §8.
+- A request's purpose could try to persuade an assistant holding a manager's permissions.
+- One machine, one SQLite file. A write waiting over 5 seconds gets `BUSY`.
 - Lists are not paginated. A server takes about 1.6 seconds to start.
 
-**Deferred:** HTTP transport with OAuth, cancellations, refunds and partial payments, pagination and
-search, managing participants, funds and staff, and a full audit log.
+**Deferred:** HTTP with OAuth, cancellations, refunds, partial payments, pagination, search, managing
+participants, funds and staff, and a full audit log.
 
 **Time spent:** about 3 hours.

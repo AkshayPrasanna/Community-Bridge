@@ -2,17 +2,17 @@
 
 | # | Decision | Alternatives | Why |
 |---|---|---|---|
-| D-1 | Plain Ruby, official `mcp` gem, ActiveRecord, SQLite | Minimal Rails 8.1 app; Python; TypeScript | Keeps familiar models and transactions without an unused web stack |
-| D-2 | Safe replay: create key, payment reference, repeat decisions succeed | Error on every repeat; idempotency keys on all writes | A client that lost a response can retry without guessing, with little extra code |
-| D-3 | `committed`/`paid` counters on the fund with a database CHECK | Sum requests on read; ledger table | The database itself refuses overspending. Tests reconcile counters with requests |
-| D-4 | Decimal strings in tools, integer cents in storage | Integer cents in tools | An assistant passing `300` for $300 cannot silently create a $3.00 request |
-| D-5 | Write-locking transaction plus conditional updates | Optimistic lock column with retries; in-process mutex | Each stdio client is its own process, so a mutex protects nothing. Tests show the CHECK alone would still let one request be reserved eight times |
-| D-6 | Identity resolved once at startup from `CB_IDENTITY` | Check on every call | Smallest fail-closed option. Production resolves per request (SPEC §8) |
-| D-7 | Errors as JSON text with `isError`, no structured content | Error shape inside each output schema | Some clients validate structured content against the success schema |
-| D-8 | Schema validator set to ECMA regex, and the business layer re-checks with `\A…\z` | Business layer only | The published schema should mean what it says; business rules are also used without MCP |
-| D-9 | Turn on result validation; rescue errors inside each tool | SDK defaults | By default results are not checked and exceptions become protocol errors |
-| D-10 | Argument errors use the same `{code, message}` shape, by overriding the SDK's private `error_tool_response` | Keep the SDK's plain text and document two shapes | Clients handle one shape. The SDK version is pinned and AC-14 tests it |
-| D-11 | A duplicate is recognised only by its `idempotency_key`; the tool description says to reuse it | Refuse a create that matches an open request; accept it and flag the match | Never blocks a genuine repeat. Limitation: a new key creates a second request |
-| D-12 | `bin/demo` uses the local database after a reset, with a fixed key and payment reference | A temporary database per run; a new key each run | What it wrote can be inspected, and a second run only replays |
-| D-13 | `.mcp.json` defines one server per role | One identity; an example file with placeholder paths | The workflow needs three roles, and it works in Claude Code unedited |
-| D-14 | Reset drops and rebuilds the tables inside the same file, in one transaction | Delete the file and ask for restarts; servers detect a replaced file | Running servers see the new data; with a deleted file they wrote into it and reported success. A damaged file must be deleted by hand |
+| D-1 | Plain Ruby, official `mcp` gem, ActiveRecord, SQLite | Rails 8.1; Python; TypeScript | Familiar models and transactions, no unused web stack |
+| D-2 | Safe replay | Error on repeats; idempotency keys on all writes | A client that lost a response can simply retry |
+| D-3 | `committed`/`paid` counters on the fund, with a CHECK | Sum requests on read; ledger | The database itself refuses overspending |
+| D-4 | Decimal strings in tools, cents in storage | Integer cents in tools | `300` meaning $300 cannot silently become $3.00 |
+| D-5 | Write-locking transaction plus conditional updates | Optimistic locking; in-process mutex | Each stdio client is its own process. The CHECK alone allows double reservation |
+| D-6 | Identity resolved at startup from `CB_IDENTITY` | Check every call | Smallest fail-closed option; production resolves per request (SPEC §8) |
+| D-7 | Errors as JSON text with `isError` | Error shape in each output schema | Clients may validate structured content against the success schema |
+| D-8 | Validator in ECMA regex mode; business layer re-checks with `\A…\z` | Business layer only | The published schema should mean what it says |
+| D-9 | Validate results; rescue inside each tool | SDK defaults | Defaults skip result checks and turn exceptions into protocol errors |
+| D-10 | Override the SDK's private `error_tool_response` for one `{code, message}` error shape | Keep its plain text | Clients handle one shape; version pinned, AC-14 tests it |
+| D-11 | Duplicates recognised only by `idempotency_key` | Refuse or flag matching requests | Never blocks a genuine repeat; a new key creates a second request |
+| D-12 | `bin/demo` uses the local database with a fixed key and reference | Temporary database; new key each run | Results can be inspected; a second run only replays |
+| D-13 | `.mcp.json` has one server per role | One identity; placeholder paths | The workflow needs three roles; works in Claude Code unedited |
+| D-14 | Reset rebuilds tables in the same file, in one transaction | Delete the file; detect a replaced file | Running servers see new data instead of writing to a deleted file. A damaged file is deleted by hand |
