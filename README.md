@@ -1,61 +1,35 @@
 # Community Bridge
 
-A headless MCP server for a nonprofit's assistance requests. Case workers submit them, program managers
-approve or reject, finance records simulated payments, and all three see requests and each fund's
-committed, paid and available amounts. No UI, no real money.
-
-## Setup and commands
-
-Needs Ruby 3.3 and Bundler.
+A headless MCP server for a nonprofit's assistance requests and grant funds: Ruby 3.3, SQLite, stdio.
 
 ```sh
 bundle install
-bundle exec rake db:reset   # creates or rebuilds db/community_bridge.sqlite3 with the seed data
+bundle exec rake db:reset                  # creates or rebuilds the database with seed data
+bin/demo                                   # MCP client: discover, create, approve, pay, summarise
+bundle exec rake test                      # about a minute
+bundle exec rubocop                        # lint
+CB_IDENTITY=bridge-manager bin/server      # logs on stderr; CB_DATABASE picks another file
 ```
 
-| Task | Command |
-|---|---|
-| Demo: discover tools, create, approve, pay, summarise | `bin/demo` (after a reset) |
-| Tests, about a minute | `bundle exec rake test` |
-| Lint | `bundle exec rubocop` |
-| Server on stdio, logs on stderr | `CB_IDENTITY=bridge-manager bin/server` |
+**Identities:** `bridge-` or `northside-` followed by `caseworker`, `manager` or `finance`.
 
-`CB_DATABASE` points the server, demo and reset at another file. The server never creates one.
+**Client configuration:** [.mcp.json](.mcp.json) defines the three Community Bridge roles for Claude Code.
+Other clients need full paths to `ruby` and `bin/server`. A real user's configuration should hold only
+their own role.
 
-## Identities and client configuration
+**Pinned dependencies** (`Gemfile.lock`): `mcp` 1.14.0, `activerecord` 8.1.4.1, `sqlite3` 2.10.2, `rake`
+13.4.2, `minitest` 6.1.0, `rubocop` 1.93.0.
 
-`CB_IDENTITY` picks the staff member a server acts as.
+**Documents:** [specification](docs/SPEC.md), [plan](docs/PLAN.md), [decisions](docs/DECISIONS.md),
+[assumptions](docs/ASSUMPTIONS.md), [traceability and results](docs/TRACEABILITY.md),
+[AI use](docs/AI_USAGE.md).
 
-| Role | Community Bridge | Northside Relief |
-|---|---|---|
-| Case worker | `bridge-caseworker` | `northside-caseworker` |
-| Program manager | `bridge-manager` | `northside-manager` |
-| Finance | `bridge-finance` | `northside-finance` |
+**Limitations:** a new `idempotency_key` makes a second request. With no cancellation, an unpaid approval
+stays committed. Anyone who can edit the configuration can act as any staff member (production design:
+SPEC §8). Reset cannot repair a damaged file: delete `db/community_bridge.sqlite3*` first. One machine,
+unpaginated lists, about 1.6 seconds of server startup.
 
-[.mcp.json](.mcp.json) defines one server per Community Bridge role; Claude Code picks it up in this folder
-(approve the servers if asked). Other clients need full paths, `command` your `ruby` and `args`
-`bin/server`, as a desktop app may not have your Ruby on its `PATH`. The file gives one assistant all three roles to try the workflow; a real staff member's
-configuration holds only their own.
-
-## Dependencies and documents
-
-Pinned in `Gemfile` and `Gemfile.lock`: `mcp` 1.14.0 (MCP SDK), `activerecord` 8.1.4.1, `sqlite3` 2.10.2, `rake` 13.4.2; for development,
-`minitest` 6.1.0 and `rubocop` 1.93.0.
-
-[Specification](docs/SPEC.md) (changes in §9) · [Plan](docs/PLAN.md) · [Decisions](docs/DECISIONS.md) ·
-[Assumptions](docs/ASSUMPTIONS.md) · [Traceability](docs/TRACEABILITY.md) · [AI use](docs/AI_USAGE.md)
-
-## Limitations
-
-- A reset cannot repair a damaged database file: stop servers, delete `db/community_bridge.sqlite3*`, reset.
-- A create retried with a new `idempotency_key` makes a second request.
-- With no cancellation, an approved request that is never paid stays committed.
-- Whoever can edit the configuration can act as any staff member. Production design: SPEC §8.
-- A request's purpose could try to persuade an assistant holding a manager's permissions.
-- One machine, one SQLite file. A write waiting over 5 seconds gets `BUSY`.
-- Lists are not paginated. A server takes about 1.6 seconds to start.
-
-**Deferred:** HTTP with OAuth, cancellations, refunds, partial payments, pagination, search, managing
-participants, funds and staff, and a full audit log.
+**Deferred:** HTTP with OAuth, cancellations, refunds, partial payments, pagination, administration of
+participants, funds and staff, a full audit log.
 
 **Time spent:** about 3 hours.

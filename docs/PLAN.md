@@ -1,25 +1,19 @@
 # Implementation plan
 
-Each task ends at a gate and a commit; the next starts only when the gate passes.
+Each task ends with a gate and a commit.
 
-| # | Task | Needs | Done when |
-|---|---|---|---|
-| 1 | Spec, assumptions, decisions, plan | | Reviewed and committed before code |
-| 2 | Pin dependencies; spike `mcp` and SQLite locking | 1 | Behaviour printed; spec revised if it differs |
-| 3 | Schema, seed, `rake db:reset` | 2 | Reset twice gives the same data; bad rows rejected |
-| 4 | Money, identity, permissions, rules, tests | 3 | AC-1 to 4, 7 to 12, 14, 15 pass |
-| 5 | Competing approvals across processes | 4 | AC-5, 6 pass, and fail without the guards |
-| 6 | MCP tools, stdio server, end-to-end test | 4 | AC-13, 16, 17 and the full workflow pass through MCP |
-| 7 | Demo, client config, README, traceability | 5, 6 | Demo runs after a reset; every requirement maps to code and a test |
-| 8 | Clean-copy run; review against spec | 7 | Install, reset, test, lint, demo pass in a fresh copy |
+| # | Task (after) | Done when |
+|---|---|---|
+| 1 | Spec, plan | committed before code |
+| 2 | Pin gems, spike SDK and locking (1) | behaviour printed; spec revised |
+| 3 | Schema, seed, reset (2) | reset is repeatable; bad rows rejected |
+| 4 | Business rules and permissions (3) | AC-1–4, 7–12, 14, 15 pass |
+| 5 | Competing approvals (4) | AC-5, 6 pass, and fail without guards |
+| 6 | MCP server (4) | AC-13, 16, 17 and the workflow pass |
+| 7 | Demo, config, README, traceability (5, 6) | demo runs; every requirement mapped |
+| 8 | Clean-copy run, review (7) | install, reset, test, lint, demo pass |
 
-## Delegating work to an AI coding agent
-
-**Scope:** one gate at a time, naming the spec IDs, files that may change, the command that must pass and
-what is out of scope. No new dependencies, behaviour changes or weakened tests; if the spec is unclear, ask.
-
-**Review:** read the diff against the IDs; run the gate command myself; check tests assert statuses and
-balances, not internals; remove each safety guard and watch a test fail; check library calls against the
-installed source.
-
-**Kept by a person:** business behaviour, permissions, final review of money and concurrency code.
+**Delegating to an AI agent:** one task at a time, naming spec IDs, editable files, the command that must
+pass and what is out of scope. No new dependencies or weakened tests; ask when unclear. I review the diff,
+run the gate, remove safety guards to see tests fail, check library calls against installed source, and
+keep final say on behaviour, permissions, money and concurrency.
