@@ -40,3 +40,27 @@ two, I chose one, accepting an override of a private SDK method (D-10).
 **Independent checks:** the same value tested with and without the setting (accepted, then rejected);
 `json_schemer` and server source read in the installed gems; a second process showed that a held write
 lock makes others wait, and raise `StatementTimeout` if the wait is too long.
+
+## 3. Coding the schema and seed data
+
+**Context given:** "Start step 3: the database schema, the seed data for both nonprofits, and the rake
+db:reset command."
+
+**Result:** Claude wrote the schema with database-level guards (a fund cannot be overspent; a request
+cannot point outside its nonprofit), the seed data, the reset task and their tests.
+
+**Independent checks:** 10 tests against a real SQLite file passed and lint was clean; `rake db:reset` run
+twice gave the same 16 rows, with a fund balance changed in between.
+
+## 4. Debugging and verification
+
+**Context given:** "start step 4", with tests written from the spec's acceptance criteria.
+
+**What happened:** one of 49 tests failed. The spec contradicted itself: §3 applied the 500-character limit
+on `purpose` after trimming, while the §5 schema applied it to the text as sent. Claude had written the
+code from one and the test from the other.
+
+**Change:** the limit counts the text as sent; spec §3 and §9 updated.
+
+**Independent checks:** to show the safety tests can fail, two rules were broken in a scratch copy.
+Removing the nonprofit scoping failed 4 tests; letting case workers approve failed 3.

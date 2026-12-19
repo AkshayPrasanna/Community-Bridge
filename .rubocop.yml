@@ -14,11 +14,20 @@ Style/Documentation:
 Layout/LineLength:
   Max: 110
 
-# A schema and a test class are long lists by nature.
+Metrics/MethodLength:
+  Max: 15
+  Exclude:
+    - "test/**/*"
+Metrics/ClassLength:
+  Max: 130
+  Exclude:
+    - "test/**/*"
+
+# A schema, and tests that walk through a whole workflow, are long by nature.
 Metrics/BlockLength:
   Exclude:
     - "db/schema.rb"
     - "test/**/*"
-Metrics/ClassLength:
+Metrics/AbcSize:
   Exclude:
     - "test/**/*"

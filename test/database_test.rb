@@ -7,8 +7,6 @@ class DatabaseTest < Minitest::Test
   include SeededDatabase
   include CommunityBridge
 
-  TABLES = %w[nonprofits staff_members participants funds assistance_requests].freeze
-
   def test_seed_gives_each_nonprofit_one_staff_member_per_role
     %w[bridge northside].each do |prefix|
       roles = StaffMember.where("id LIKE ?", "#{prefix}-%").pluck(:id, :role).to_h
@@ -103,11 +101,5 @@ class DatabaseTest < Minitest::Test
       fund_id: "f_bridge_general", amount_cents: 30_000, purpose: "Rent",
       created_by_id: "bridge-caseworker", idempotency_key: SecureRandom.uuid
     }.merge(overrides))
-  end
-
-  def snapshot
-    TABLES.to_h do |table|
-      [table, ActiveRecord::Base.connection.select_all("SELECT * FROM #{table} ORDER BY id").to_a]
-    end
   end
 end

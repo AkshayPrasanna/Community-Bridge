@@ -76,7 +76,7 @@ allowed; approval is where it fails.
 | Input | Rule |
 |---|---|
 | amount | decimal string, at most 2 decimals, greater than 0, at most 9999999.99. No numbers, signs, commas or `$` |
-| purpose | 1–500 characters after trimming; stored trimmed |
+| purpose | at most 500 characters as sent, not blank after trimming; stored trimmed |
 | idempotency_key | 8–100 characters from `A-Z a-z 0-9 . _ : -` |
 | payment_reference | 1–64 characters from `A-Z a-z 0-9 . _ / -`; case-sensitive; used by one request per nonprofit |
 | participant, fund, request ids | must exist in the caller's nonprofit |
@@ -282,4 +282,5 @@ Only the step that identifies the caller changes; business rules already take th
 | Change | Reason (from the SDK spike, before implementation) |
 |---|---|
 | §5: a pattern must match the whole value | The SDK's validator reads `^…$` as line anchors and accepted `"300.00\nanything"` |
+| §3: the 500-character purpose limit counts the text as sent | A test showed §3 (after trimming) and the §5 schema (as sent) disagreed |
 | §5: annotations set for every tool; tools capability only | SDK defaults marked read tools destructive and advertised prompts and resources we do not have |
