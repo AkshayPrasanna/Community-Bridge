@@ -1,0 +1,11 @@
+# Decisions
+
+| # | Decision | Alternatives | Why |
+|---|---|---|---|
+| D-1 | Plain Ruby, official `mcp` gem, ActiveRecord, SQLite | Minimal Rails 8.1 app; Python; TypeScript | Keeps familiar models and transactions without an unused web stack |
+| D-2 | Safe replay: create key, payment reference, repeat decisions succeed | Error on every repeat; idempotency keys on all writes | A client that lost a response can retry without guessing, with little extra code |
+| D-3 | `committed`/`paid` counters on the fund with a database CHECK | Sum requests on read; ledger table | The database itself refuses overspending. Tests reconcile counters with requests |
+| D-4 | Decimal strings in tools, integer cents in storage | Integer cents in tools | An assistant passing `300` for $300 cannot silently create a $3.00 request |
+| D-5 | Write-locking transaction plus conditional updates | Optimistic lock column with retries; in-process mutex | Each stdio client is its own process, so a mutex protects nothing |
+| D-6 | Identity resolved once at startup from `CB_IDENTITY` | Check on every call | Smallest fail-closed option. Production resolves per request (SPEC §8) |
+| D-7 | Errors as JSON text with `isError`, no structured content | Error shape inside each output schema | Some clients validate structured content against the success schema |
