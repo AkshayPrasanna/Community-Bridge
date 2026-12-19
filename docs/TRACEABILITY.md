@@ -26,7 +26,7 @@ IDs come from [SPEC.md](SPEC.md). Code is in `lib/community_bridge/` unless a pa
 | SEC-4 | Input grants nothing | `tools.rb`, no identity arguments | AC-14 (extra `nonprofit_id`), AC-15 |
 | NFR-1 | Tools with schemas and structured results | `tools.rb`, `schemas.rb`, `mcp_server.rb` | AC-14, AC-16, `test_business_refusals_reach_the_client_with_their_codes` |
 | NFR-2 | Data persists | `db.rb` | AC-17, `test_data_survives_reconnecting` |
-| NFR-3 | Separate setup; two nonprofits | `Rakefile` `db:reset`; `db/seeds.rb` | `test_reset_restores_exactly_the_seed_data`, `test_seed_funds_and_participants_match_the_spec`, `test_the_server_never_creates_a_database` |
+| NFR-3 | Separate setup; two nonprofits | `Rakefile` `db:reset`; `db/seeds.rb` | AC-17, `test_reset_restores_exactly_the_seed_data`, `test_a_reader_sees_the_old_data_until_the_reset_is_complete`, `test_seed_funds_and_participants_match_the_spec`, `test_the_server_never_creates_a_database` |
 | NFR-4 | stdio; no logs on stdout | `bin/server`; `mcp_server.rb` `log` | AC-16 |
 | NFR-5 | Dependencies pinned and documented | `Gemfile`, `Gemfile.lock`, README | no test (see "Not run") |
 
@@ -66,7 +66,7 @@ The write lock does the work. The conditional update is a spare that these tests
 
 ```
 $ bundle exec rake test
-66 runs, 481 assertions, 0 failures, 0 errors, 0 skips
+68 runs, 486 assertions, 0 failures, 0 errors, 0 skips
 $ bundle exec rubocop
 27 files inspected, no offenses detected
 $ bundle exec rake db:reset && bin/demo      # last line

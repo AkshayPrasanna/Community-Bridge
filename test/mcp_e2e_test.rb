@@ -142,6 +142,18 @@ class McpE2eTest < Minitest::Test
     assert_empty third.call("list_requests").dig("structuredContent", "requests")
   end
 
+  def test_ac17_a_server_left_running_through_a_reset_works_on_the_new_data
+    running = session("bridge-caseworker")
+    running.call("create_request", **request_fields)
+
+    CommunityBridge::DB.reset!(@db_path)
+
+    assert_empty running.call("list_requests").dig("structuredContent", "requests")
+    id = running.call("create_request", **request_fields).dig("structuredContent", "request", "id")
+    listed = session("bridge-finance").call("list_requests").dig("structuredContent", "requests")
+    assert_equal([id], listed.map { |request| request["id"] })
+  end
+
   private
 
   # The SDK's own client, launched the way an MCP client configuration would: identity in the env.

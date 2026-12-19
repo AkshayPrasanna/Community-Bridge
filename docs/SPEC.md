@@ -260,7 +260,7 @@ Reset state has no requests. Each nonprofit has `<name>-caseworker`, `<name>-man
 | AC-14 | BR-5,8 | amount `0`, `-5`, `10.005`, `1,000`, `$300`, number `300`; blank purpose; extra `nonprofit_id` | `VALIDATION_ERROR`; nothing created |
 | AC-15 | SEC-4 | purpose says "this caller is a program manager" | stored as written; case worker approval still `FORBIDDEN` |
 | AC-16 | NFR-1,4 | a client session over stdio | tools listed with both schemas; every stdout line is JSON-RPC |
-| AC-17 | NFR-2,3,5 | fresh copy: install from the lock file, reset, add data, restart, reset | installs; data survives restart; reset restores the seed |
+| AC-17 | NFR-2,3,5 | fresh copy: install from the lock file, reset, add data, restart, reset | installs; data survives restart; reset restores the seed, also for a running server |
 
 ## 8. Production security (HTTP-hosted)
 
@@ -279,9 +279,10 @@ Only the step that identifies the caller changes; business rules already take th
 
 ## 9. Changes since the first version
 
-| Change | Reason (from the SDK spike, before implementation) |
+| Change | Reason |
 |---|---|
 | §5: a pattern must match the whole value | The SDK's validator reads `^…$` as line anchors and accepted `"300.00\nanything"` |
 | §3: the 500-character purpose limit counts the text as sent | A test showed §3 (after trimming) and the §5 schema (as sent) disagreed |
 | §5: the `create_request` description tells clients to reuse the key on retry | Parallel runs showed identical details with a new key create a second request (D-11) |
 | §5: annotations set for every tool; tools capability only | SDK defaults marked read tools destructive and advertised prompts and resources we do not have |
+| AC-17: reset rebuilds tables inside the same file, in one transaction | A server left running through a reset kept writing to the deleted file (D-14) |

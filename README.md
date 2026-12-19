@@ -10,7 +10,7 @@ Needs Ruby 3.3 and Bundler.
 
 ```sh
 bundle install
-bundle exec rake db:reset   # deletes and rebuilds db/community_bridge.sqlite3 with the seed data
+bundle exec rake db:reset   # creates or rebuilds db/community_bridge.sqlite3 with the seed data
 ```
 
 | Task | Command |
@@ -53,8 +53,8 @@ Pinned in `Gemfile` and `Gemfile.lock`: `mcp` 1.14.0 (official MCP Ruby SDK), `a
 
 ## Limitations
 
-- A reset deletes the database file, so restart running servers and MCP clients afterwards. One left
-  running keeps using the deleted file: its calls report success and the data is lost.
+- A reset rebuilds the tables inside the file, so it cannot repair a damaged one. Stop running servers,
+  delete `db/community_bridge.sqlite3*` and reset again.
 - A create retried with a new `idempotency_key` makes a second request.
 - An approved request that will never be paid stays committed, because there is no cancellation.
 - Identity is whatever the launcher says: whoever can edit the configuration can act as any staff member.

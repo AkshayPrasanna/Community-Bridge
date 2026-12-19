@@ -36,6 +36,24 @@ class DatabaseTest < Minitest::Test
     assert_equal seeded, snapshot
   end
 
+  # Another process may be reading while the reset runs.
+  def test_a_reader_sees_the_old_data_until_the_reset_is_complete
+    create_request
+    reader = SQLite3::Database.new(@db_path)
+    count = -> { reader.get_first_value("SELECT COUNT(*) FROM assistance_requests") }
+    seen = []
+    look = lambda do |*, payload|
+      seen << count.call if payload[:sql].start_with?("DROP", "CREATE", "INSERT")
+    end
+
+    ActiveSupport::Notifications.subscribed(look, "sql.active_record") { DB.reset!(@db_path) }
+
+    assert_equal [1], seen.uniq
+    assert_equal 0, count.call
+  ensure
+    reader&.close
+  end
+
   def test_data_survives_reconnecting
     create_request(id: "req_kept")
 
