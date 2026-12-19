@@ -59,7 +59,9 @@ client runs its own server, so a lock inside one process protects nothing.
 
 **What I decided or corrected:** the three staff roles are named; committed, paid and available are shown
 separately after approval and after payment; all staff can retrieve records; permissions follow the brief's
-four workflows; no co-author line. I approved the plan, then started each step myself.
+four workflows; no co-author line. I approved the plan, then started each step myself. Later I asked for
+[PLAN](PLAN.md) to be written out in full again, because shortening it had cut the dependencies and most of
+the section on delegating work.
 
 **Independent checks:** the git history has the specification committed before the first application code
 (`6e53ce8`, then `935a9ac`) and a commit for each step.
