@@ -113,7 +113,10 @@ stdio clients run.
 ## 5. MCP interface
 
 One definition per tool, in condensed JSON Schema. Every input has `additionalProperties: false`; `?`
-means optional. Tools marked `writes: none` are annotated `readOnlyHint: true`.
+means optional. A pattern must match the whole value. Tools marked `writes: none` are annotated
+`readOnlyHint: true`; approve, reject and payment are `destructiveHint: true` (they cannot be undone),
+other tools false; all are `idempotentHint: true` and `openWorldHint: false`. The server advertises only
+the tools capability.
 
 ```yaml
 # shared types
@@ -276,4 +279,7 @@ Only the step that identifies the caller changes; business rules already take th
 
 ## 9. Changes since the first version
 
-None yet.
+| Change | Reason (from the SDK spike, before implementation) |
+|---|---|
+| §5: a pattern must match the whole value | The SDK's validator reads `^…$` as line anchors and accepted `"300.00\nanything"` |
+| §5: annotations set for every tool; tools capability only | SDK defaults marked read tools destructive and advertised prompts and resources we do not have |

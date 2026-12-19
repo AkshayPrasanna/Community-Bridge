@@ -9,3 +9,5 @@
 | D-5 | Write-locking transaction plus conditional updates | Optimistic lock column with retries; in-process mutex | Each stdio client is its own process, so a mutex protects nothing |
 | D-6 | Identity resolved once at startup from `CB_IDENTITY` | Check on every call | Smallest fail-closed option. Production resolves per request (SPEC §8) |
 | D-7 | Errors as JSON text with `isError`, no structured content | Error shape inside each output schema | Some clients validate structured content against the success schema |
+| D-8 | Schema validator set to ECMA regex, and the business layer re-checks with `\A…\z` | Business layer only | The published schema should mean what it says; business rules are also used without MCP |
+| D-9 | Turn on result validation; rescue errors inside each tool | SDK defaults | By default results are not checked and exceptions become protocol errors |
