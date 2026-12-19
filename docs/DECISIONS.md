@@ -11,3 +11,4 @@
 | D-7 | Errors as JSON text with `isError`, no structured content | Error shape inside each output schema | Some clients validate structured content against the success schema |
 | D-8 | Schema validator set to ECMA regex, and the business layer re-checks with `\A…\z` | Business layer only | The published schema should mean what it says; business rules are also used without MCP |
 | D-9 | Turn on result validation; rescue errors inside each tool | SDK defaults | By default results are not checked and exceptions become protocol errors |
+| D-10 | Argument errors use the same `{code, message}` shape, by overriding the SDK's private `error_tool_response` | Keep the SDK's plain text and document two shapes | Clients handle one shape. The SDK version is pinned and AC-14 tests it |

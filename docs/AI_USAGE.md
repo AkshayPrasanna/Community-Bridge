@@ -34,6 +34,9 @@ validator uses Ruby regex, where those anchors match at line breaks.
 the business layer (D-8); the code comes in later steps. The same run showed that result validation is off
 by default and that exceptions become protocol errors (D-9).
 
+**What I decided:** the SDK also answers bad arguments with its own plain text. Offered one error shape or
+two, I chose one, accepting an override of a private SDK method (D-10).
+
 **Independent checks:** the same value tested with and without the setting (accepted, then rejected);
 `json_schemer` and server source read in the installed gems; a second process showed that a held write
 lock makes others wait, and raise `StatementTimeout` if the wait is too long.
