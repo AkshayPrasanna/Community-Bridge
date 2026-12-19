@@ -2,6 +2,8 @@
 
 A headless MCP server for a nonprofit's assistance requests and grant funds: Ruby 3.3, SQLite, stdio.
 
+Needs Ruby 3.3.0 and Bundler 2.5.
+
 ```sh
 bundle install
 bundle exec rake db:reset                  # creates or rebuilds the database with seed data
@@ -27,7 +29,8 @@ their own role.
 **Limitations:** a new `idempotency_key` makes a second request. With no cancellation, an unpaid approval
 stays committed. Anyone who can edit the configuration can act as any staff member (production design:
 SPEC §8). Reset cannot repair a damaged file: delete `db/community_bridge.sqlite3*` first. One machine,
-unpaginated lists, about 1.6 seconds of server startup.
+unpaginated lists, about 1.6 seconds of server startup. Tried on macOS only, and not with a desktop MCP
+client.
 
 **Deferred:** HTTP with OAuth, cancellations, refunds, partial payments, pagination, administration of
 participants, funds and staff, a full audit log.

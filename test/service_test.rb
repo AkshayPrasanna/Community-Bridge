@@ -131,6 +131,18 @@ class ServiceTest < Minitest::Test
     assert_equal before, snapshot
   end
 
+  def test_ac8_payment_references_are_case_sensitive
+    first = submit
+    second = submit
+    approve(first)
+    approve(second)
+    pay(first, reference: "CHK-1001")
+
+    assert_refused("CONFLICT") { pay(first, reference: "chk-1001") }
+    refute pay(second, reference: "chk-1001")[:replayed]
+    assert_equal ["0.00", "600.00", "9400.00"], balances
+  end
+
   def test_ac9_retrying_a_create_returns_the_same_request
     caseworker = service("bridge-caseworker")
     fields = request_fields(idempotency_key: "retry-key-0001")

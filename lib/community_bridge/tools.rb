@@ -21,7 +21,7 @@ module CommunityBridge
                          output: { funds: Schemas.list(Schemas::NAMED) }),
       create_request: define(
         "Submit an assistance request for an existing participant. It starts as pending and reserves " \
-        "no money. When retrying, send the same idempotency_key: a new key creates a new request.",
+        "no money. When retrying, send the same idempotency_key; a new key creates a new request.",
         ADD,
         input: { participant_id: Schemas::ID, fund_id: Schemas::ID, amount: Schemas::AMOUNT,
                  purpose: Schemas::PURPOSE, idempotency_key: Schemas::IDEMPOTENCY_KEY },

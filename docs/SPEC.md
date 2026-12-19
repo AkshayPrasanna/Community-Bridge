@@ -1,7 +1,8 @@
 # Community Bridge: specification
 
-First written before any code (commit `6e53ce8`); §9 lists the changes. See also [PLAN](PLAN.md),
-[ASSUMPTIONS](ASSUMPTIONS.md) and [DECISIONS](DECISIONS.md).
+First written before any code (commit `6e53ce8`); §9 lists the changes. [ASSUMPTIONS](ASSUMPTIONS.md)
+(open questions and assumptions) and [PLAN](PLAN.md) (ordered tasks, gates and delegated AI work) are part
+of this specification. Reasons for the choices are in [DECISIONS](DECISIONS.md).
 
 ## 1. Users and goals
 
@@ -45,10 +46,12 @@ with no logs on stdout. **NFR-5** Pinned, documented dependencies.
 | reject | → rejected | `INVALID_STATE` | replay | `INVALID_STATE` |
 | pay | `INVALID_STATE` | → paid | `INVALID_STATE` | same reference: replay; other: `CONFLICT` |
 
-**Retries.** A replay returns the request with `replayed: true` and writes nothing. A create repeating a
-staff member's `idempotency_key` is a replay if the input matches, otherwise `CONFLICT`.
+**Retries.** A replay returns the request as it is now, with `replayed: true`, and writes nothing. A create
+repeating a staff member's `idempotency_key` is a replay if the participant, fund, amount (compared in
+cents) and trimmed purpose match, otherwise `CONFLICT`.
 
-**Budget.** `available = allocation − committed − paid`. On a $10,000 fund:
+**Budget.** `available = allocation − committed − paid`, where committed is the total of approved requests
+and paid is the total of paid requests. On a $10,000 fund:
 
 | Step | Committed | Paid | Available |
 |---|---|---|---|
@@ -57,7 +60,8 @@ staff member's `idempotency_key` is a replay if the input matches, otherwise `CO
 | Paid | $0 | $300 | $9,700 |
 
 **Validation** is in the §5 schemas, plus: amount above 0 and at most 2 decimals; purpose not blank after
-trimming, stored trimmed; ids must be the caller's nonprofit's; a payment reference covers one request.
+trimming, stored trimmed; ids must be the caller's nonprofit's; a payment reference is case-sensitive and
+covers one request in a nonprofit.
 Submitting more than is available is allowed. Checks run in order: input, role, idempotency key, record,
 status, funds.
 
@@ -65,7 +69,7 @@ status, funds.
 
 ```yaml
 nonprofits:     {id, name}          # owns every other row through nonprofit_id
-staff_members:  {id, nonprofit_id, name, role: case_worker | program_manager | finance}
+staff_members:  {id, nonprofit_id, name, role: case_worker | program_manager | finance}  # id = CB_IDENTITY
 participants:   {id, nonprofit_id, name}                              # has many requests
 funds:          {id, nonprofit_id, name, allocation_cents, committed_cents, paid_cents}
   # has many requests; each amount >= 0; committed + paid <= allocation
@@ -195,7 +199,8 @@ permissions, so clients should confirm writes with a person.
 ## 7. Acceptance criteria
 
 Seed: `bridge` and `northside` each have `-caseworker`, `-manager` and `-finance` staff, two participants
-and two funds; Community Bridge has a $10,000 general and a $500 transport fund.
+and two funds: Community Bridge has a $10,000 general and a $500 transport fund, Northside Relief a
+$10,000 housing and a $750 utility fund.
 
 | ID | When | Expected |
 |---|---|---|
@@ -234,4 +239,5 @@ and two funds; Community Bridge has a $10,000 general and a $500 transport fund.
 Patterns match the whole value (`^…$` accepted `"300.00\nanything"`). The purpose limit counts text as sent
 (§3 and §5 disagreed). `create_request` asks clients to reuse the key on retry. Tool annotations are set and
 only tools are advertised (SDK defaults were wrong here). Reset rebuilds tables in place (a running server
-wrote to the deleted file). The text was condensed for the page limit.
+wrote to the deleted file). The text was condensed for the page limit; a later check against the first
+version put back the rules that lost (retry matching, reference case, what committed and paid mean).

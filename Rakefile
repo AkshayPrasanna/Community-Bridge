@@ -3,7 +3,7 @@
 require "rake/testtask"
 
 namespace :db do
-  desc "Delete the local database, recreate it and load the seed data"
+  desc "Rebuild the local database tables and load the seed data"
   task :reset do
     require_relative "lib/community_bridge"
     CommunityBridge::DB.reset!

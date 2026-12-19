@@ -13,7 +13,7 @@ Tests named `test_acN_…` cover AC-N. Code is in `lib/community_bridge/` unless
 | SEC-1–4 | `policy.rb`, `service.rb`, `bin/server` | AC-11, 12, 13, 14, 15 |
 | NFR-2, NFR-3 | `db.rb`, `db/seeds.rb`, `Rakefile` | AC-17, `database_test.rb` |
 | NFR-4 | `bin/server`, `mcp_server.rb` | AC-16 |
-| NFR-5 | `Gemfile`, `Gemfile.lock` | not automated |
+| NFR-5 | `Gemfile`, `Gemfile.lock` | install on a clean clone (below) |
 
 ## Competing approvals
 
@@ -27,16 +27,17 @@ all                  pass
 lock + CHECK         pass
 CHECK only           6 fail: one request reserved 8 times ($2,400)
 none                 6 fail: $500 and $1,000 funds end at -$500 available
+lock taken late      6 fail: a call finishes while the database is locked; the write-lock test fails too
 ```
 
 ```
 19 December 2026, macOS, Ruby 3.3.0
-bundle exec rake test   68 runs, 486 assertions, 0 failures, 0 errors, 0 skips
+bundle exec rake test   69 runs, 490 assertions, 0 failures, 0 errors, 0 skips
 bundle exec rubocop     27 files inspected, no offenses detected
 bin/demo after reset    Total: committed 0.00, paid 300.00, available 10200.00
 race tests, repeated    10 of 10 runs passed
 claude mcp get          .mcp.json servers: Connected
+clean clone (AC-17)     bundle install, db:reset, test, rubocop, demo: all passed
+SPEC §5 and tools/list  9 tools, no differences
+acceptance criteria     all 17 run; none failed or skipped
 ```
-
-**Not run:** fresh-copy install (AC-17), Linux, a desktop MCP client, over 15 competing calls, a server
-killed mid-write.
