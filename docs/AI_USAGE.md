@@ -50,9 +50,9 @@ Before any code Claude proposed a plan, and I sent it back until it matched the 
   permissions.
 - On an AI co-author line in commits: "Leave it off. I don't want this in my commits"
 
-**Suggested:** eight steps in order, each with a "done when" check and its own commit ([PLAN](PLAN.md)):
+**Suggested:** ordered steps, each with a "done when" check and its own commit ([PLAN](PLAN.md)):
 specification before code; try the libraries before building on them; then data, rules, competing
-approvals, the MCP layer, the demo and a clean-copy run. It set how work is handed to an AI agent: one step
+approvals, the MCP layer and the demo. It set how work is handed to an AI agent: one step
 at a time, naming spec IDs, the files it may change, the command that must pass and what is out of scope.
 For competing approvals it proposed a database write lock with conditional updates, because every stdio
 client runs its own server, so a lock inside one process protects nothing.

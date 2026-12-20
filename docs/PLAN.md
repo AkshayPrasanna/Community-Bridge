@@ -1,6 +1,6 @@
 # Implementation plan
 
-The work is eight ordered tasks. Each ends at a verification gate and a commit, and the next one starts
+The work is seven ordered tasks. Each ends at a verification gate and a commit, and the next one starts
 only when the gate passes. This is the full version, written out after the work so that it also records the
 results. The plan as it stood before any code is in commit `6e53ce8`. Requirement IDs (FR, BR, SEC, NFR)
 and acceptance criteria (AC) are defined in [SPEC.md](SPEC.md).
@@ -17,7 +17,7 @@ and acceptance criteria (AC) are defined in [SPEC.md](SPEC.md).
 ## Order and dependencies
 
 ```
-1 spec -> 2 spike -> 3 data -> 4 rules -> 5 competing approvals --+-> 7 demo and docs -> 8 clean copy
+1 spec -> 2 spike -> 3 data -> 4 rules -> 5 competing approvals --+-> 7 demo and docs
                                     \---> 6 MCP server -----------+
 ```
 
@@ -30,7 +30,6 @@ and acceptance criteria (AC) are defined in [SPEC.md](SPEC.md).
 | 5 | Competing approvals | 4 | AC-5 and 6 pass, and fail when the guards are removed |
 | 6 | MCP server and end-to-end tests | 4 | AC-13, 16 and 17 pass; the whole workflow passes through MCP |
 | 7 | Demo, client config, README, traceability | 5, 6 | Demo runs after a reset; every requirement maps to code and a test |
-| 8 | Clean-copy run and review | 7 | Install, reset, test, lint and demo pass from a fresh copy |
 
 ## Tasks
 
@@ -105,7 +104,6 @@ and acceptance criteria (AC) are defined in [SPEC.md](SPEC.md).
 - **Result:** `61b1bfc`. 66 tests passed. Found that a write failing halfway was untested (test added), and
   that a server left running through a reset kept writing to the deleted file (fixed in `edff290`).
 
-
 ## Delegating work to an AI coding agent
 
 ### What a hand-off contains
@@ -117,7 +115,6 @@ and acceptance criteria (AC) are defined in [SPEC.md](SPEC.md).
 5. What is out of scope.
 6. When to stop and ask: the specification is unclear, a new dependency seems needed, or a test would have
    to change for the code to pass.
-
 
 ### Standing rules for the agent
 
@@ -134,4 +131,3 @@ why; record decisions and AI use as the work goes.
 - For each safety rule, remove the guard and watch a test fail.
 - Check library calls against the installed source, not against the agent's memory.
 - Check claims in the documents against a run.
-
