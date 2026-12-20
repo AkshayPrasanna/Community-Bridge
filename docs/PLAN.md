@@ -105,13 +105,6 @@ and acceptance criteria (AC) are defined in [SPEC.md](SPEC.md).
 - **Result:** `61b1bfc`. 66 tests passed. Found that a write failing halfway was untested (test added), and
   that a server left running through a reset kept writing to the deleted file (fixed in `edff290`).
 
-### 8. Clean-copy run and review
-
-- **Work:** clone into an empty folder and follow the README; compare the specification with the live tool
-  list and with its first version; check the assessment brief line by line.
-- **Gate:** `bundle install && bundle exec rake db:reset && bundle exec rake test && bundle exec rubocop && bin/demo`
-- **Result:** `44761e9`. 69 tests passed. Found business rules dropped from the specification when it was
-  shortened, one tool description that differed, and a missing Ruby version in the README.
 
 ## Delegating work to an AI coding agent
 
@@ -125,20 +118,6 @@ and acceptance criteria (AC) are defined in [SPEC.md](SPEC.md).
 6. When to stop and ask: the specification is unclear, a new dependency seems needed, or a test would have
    to change for the code to pass.
 
-An example for task 5:
-
-```
-Task 5, competing approvals. Satisfy BR-4 and BR-7 (SPEC §3 and §4, AC-5 and AC-6).
-May change: test/concurrency_test.rb and test/support/. Ask before changing lib/.
-Must pass: bundle exec rake test and bundle exec rubocop.
-Every approval must be in flight at the same time. A test that passes because the processes took turns
-does not count.
-Out of scope: MCP tools, new dependencies, changes to business behaviour.
-Report the commands you ran and their output, including failures.
-```
-
-My real prompts were shorter, such as "Start step 5, the competing-approval tests across separate
-processes", because this plan and `CLAUDE.md` already carried the rest.
 
 ### Standing rules for the agent
 
@@ -156,29 +135,3 @@ why; record decisions and AI use as the work goes.
 - Check library calls against the installed source, not against the agent's memory.
 - Check claims in the documents against a run.
 
-### What stays with a person
-
-Business behaviour, permissions, the final review of money and concurrency code, new dependencies, and
-anything that leaves the machine.
-
-## Risks and how each is checked
-
-| Risk | Guard | Checked by |
-|---|---|---|
-| Competing approvals overspend a fund | Write lock, conditional update, database CHECK | `concurrency_test.rb`, AC-5 |
-| The SDK behaves differently from its documentation | Spike on the installed gem; pinned versions | End-to-end tests |
-| A retried call pays or creates twice | Retry keys and payment references | AC-7, 8, 9 |
-| A caller reaches another nonprofit's records | Every lookup scoped to the caller's nonprofit | AC-12 |
-| Rounding errors | Integer cents, amounts parsed as text | `money_test.rb`, AC-4 |
-| A write fails halfway | One transaction for each write | BR-8 test with a database trigger |
-| A reset leaves servers on old or partial data | Tables rebuilt in one transaction, same file | AC-17, `database_test.rb` |
-
-## Changes to the plan
-
-- Task 5 first tested the business rules directly. Task 6 moved the race tests to real `bin/server`
-  processes and removed the stand-in worker.
-- Task 6 grew after the spike and my questions: one error shape (D-10), the write-lock test, 15 requests
-  against $1,000, and repeated creates and payments sent at once.
-- The reset was changed after task 7 (D-14).
-- The documents were shortened, restored in full, and a combined PDF was built and then removed (D-15).
-- Task 8 also checks the whole brief and compares the specification with the live tool list.

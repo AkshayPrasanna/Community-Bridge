@@ -31,7 +31,7 @@ lock taken late      6 fail: a call finishes while the database is locked; the w
 ```
 
 ```
-19 December 2026, macOS, Ruby 3.3.0
+19 December 2026, Ruby 3.3.0
 bundle exec rake test   69 runs, 490 assertions, 0 failures, 0 errors, 0 skips
 bundle exec rubocop     27 files inspected, no offenses detected
 bin/demo after reset    Total: committed 0.00, paid 300.00, available 10200.00
