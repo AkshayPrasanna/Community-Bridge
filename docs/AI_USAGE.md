@@ -174,3 +174,16 @@ planning part said too little.
 
 **Independent checks:** a clean clone ran install, reset, tests, lint and demo; a script compared SPEC §5
 with what a running server lists; the first specification was read from git next to the current one.
+
+### 3.5 The setup instructions
+
+**Context and prompt:** "Is read me clear enough for a new user to understand the setup instructions?"
+
+**What happened:** pasted into zsh, the macOS default, four of the README's six commands failed, because
+Claude had put `#` comments after them. Its earlier clean-clone checks had not pasted the lines as written.
+
+**What I decided:** numbered steps with the explanations outside the code blocks, rather than only moving
+the comments.
+
+**Independent checks:** each command pasted into zsh on a fresh clone, ending without errors and with the
+output the README describes.
